@@ -1,37 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Send, Mail, MapPin, CheckCircle, AlertCircle, Loader2, Wifi } from 'lucide-react';
-
-// Gmail credentials from .env
-const SMTP_USER     = import.meta.env.VITE_SMTP_USER     as string;
-const SMTP_PASSWORD = import.meta.env.VITE_SMTP_PASSWORD as string;
-const CONTACT_TO    = import.meta.env.VITE_CONTACT_TO    as string;
+import { Send, Mail, MapPin, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
 type Status = 'idle' | 'loading' | 'success' | 'error' | 'smtp-loading';
 
-declare global {
-  interface Window {
-    Email?: {
-      send: (config: Record<string, unknown>) => Promise<string>;
-    };
-  }
-}
-
-// Load smtp.js CDN script once
-let smtpLoadPromise: Promise<void> | null = null;
-function ensureSmtpJs(): Promise<void> {
-  if (smtpLoadPromise) return smtpLoadPromise;
-  smtpLoadPromise = new Promise((resolve, reject) => {
-    if (window.Email) { resolve(); return; }
-    const script = document.createElement('script');
-    script.src = 'https://smtpjs.com/v3/smtp.js';
-    script.async = true;
-    script.onload  = () => resolve();
-    script.onerror = () => reject(new Error('smtp.js CDN failed to load'));
-    document.head.appendChild(script);
-  });
-  return smtpLoadPromise;
-}
+// We'll use a server-side API to send email (safer, avoids exposing credentials)
 
 const Contact: React.FC = () => {
   const [name,    setName]    = useState('');
@@ -41,12 +14,7 @@ const Contact: React.FC = () => {
   const [status,  setStatus]  = useState<Status>('idle');
   const [errMsg,  setErrMsg]  = useState('');
 
-  // Pre-load smtp.js in the background the moment this section is visible
-  useEffect(() => {
-    ensureSmtpJs().catch(() => {
-      console.warn('smtp.js pre-load failed — will retry on submit');
-    });
-  }, []);
+  // No client-side SMTP; emails are sent via server `/api/contact`.
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,70 +22,20 @@ const Contact: React.FC = () => {
     setErrMsg('');
 
     try {
-      // Ensure smtp.js is loaded (or wait for it)
-      await ensureSmtpJs();
-
-      if (!window.Email) throw new Error('smtp.js did not expose window.Email');
-
-      const result = await window.Email.send({
-        Host:     'smtp.gmail.com',
-        Username:  SMTP_USER,
-        Password:  SMTP_PASSWORD,
-        To:        CONTACT_TO,
-        From:      SMTP_USER,          // Gmail requires From = your own address
-        ReplyTo:   email,              // replies will go back to the sender
-        Subject:  `[Portfolio] ${subject || `Message from ${name}`}`,
-        Body: `
-          <div style="font-family:Inter,Arial,sans-serif;max-width:600px;margin:0 auto;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;">
-
-            <!-- Header -->
-            <div style="background:linear-gradient(135deg,#70C1C4,#4A9599);padding:28px 32px;">
-              <h2 style="color:#fff;margin:0;font-size:20px;font-weight:700;">
-                📩 New Portfolio Message
-              </h2>
-              <p style="color:rgba(255,255,255,0.8);margin:4px 0 0;font-size:13px;">
-                Via prajwallalpotu.dev contact form
-              </p>
-            </div>
-
-            <!-- Details -->
-            <div style="background:#f8fafc;padding:28px 32px;">
-              <table style="width:100%;border-collapse:collapse;">
-                <tr>
-                  <td style="padding:10px 0;color:#64748b;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;width:90px;border-bottom:1px solid #e2e8f0;">Name</td>
-                  <td style="padding:10px 0;color:#0f172a;font-weight:600;border-bottom:1px solid #e2e8f0;">${name}</td>
-                </tr>
-                <tr>
-                  <td style="padding:10px 0;color:#64748b;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e2e8f0;">Email</td>
-                  <td style="padding:10px 0;border-bottom:1px solid #e2e8f0;">
-                    <a href="mailto:${email}" style="color:#70C1C4;font-weight:600;text-decoration:none;">${email}</a>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding:10px 0;color:#64748b;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Subject</td>
-                  <td style="padding:10px 0;color:#0f172a;">${subject || '—'}</td>
-                </tr>
-              </table>
-
-              <!-- Message body -->
-              <div style="margin-top:20px;padding:20px;background:#fff;border-left:4px solid #70C1C4;border-radius:0 8px 8px 0;box-shadow:0 1px 4px rgba(0,0,0,.05);">
-                <p style="margin:0;color:#334155;line-height:1.8;white-space:pre-wrap;font-size:14px;">${message}</p>
-              </div>
-
-              <p style="color:#94a3b8;font-size:11px;margin-top:20px;border-top:1px solid #e2e8f0;padding-top:14px;">
-                Received: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })} IST
-              </p>
-            </div>
-          </div>
-        `,
+      // POST form data to a backend API that sends email using nodemailer.
+      const resp = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, subject, message }),
       });
 
-      if (result === 'OK') {
-        setStatus('success');
-        setName(''); setEmail(''); setSubject(''); setMessage('');
-      } else {
-        throw new Error(`smtp.js returned: ${result}`);
+      if (!resp.ok) {
+        const text = await resp.text().catch(() => null);
+        throw new Error(text || `Server responded with ${resp.status}`);
       }
+
+      setStatus('success');
+      setName(''); setEmail(''); setSubject(''); setMessage('');
     } catch (err: unknown) {
       console.error('Contact form error:', err);
       const msg = err instanceof Error ? err.message : String(err);
@@ -255,8 +173,8 @@ const Contact: React.FC = () => {
                 {status === 'success' && (
                   <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
                     className="flex items-center gap-2 p-3 rounded-xl bg-green-50 dark:bg-green-900/20
-                               text-green-700 dark:text-green-400 text-sm font-medium
-                               border border-green-200 dark:border-green-800">
+                              text-green-700 dark:text-green-400 text-sm font-medium
+                              border border-green-200 dark:border-green-800">
                     <CheckCircle size={16} />
                     Message delivered! I'll get back to you soon 🚀
                   </motion.div>
@@ -265,8 +183,8 @@ const Contact: React.FC = () => {
                 {status === 'error' && (
                   <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
                     className="flex flex-col gap-1 p-3 rounded-xl bg-red-50 dark:bg-red-900/20
-                               text-red-700 dark:text-red-400 text-sm font-medium
-                               border border-red-200 dark:border-red-800">
+                              text-red-700 dark:text-red-400 text-sm font-medium
+                              border border-red-200 dark:border-red-800">
                     <div className="flex items-center gap-2">
                       <AlertCircle size={16} />
                       Failed to send message via SMTP.
@@ -289,17 +207,12 @@ const Contact: React.FC = () => {
                   whileHover={{ scale: status === 'loading' ? 1 : 1.02 }}
                   whileTap={{ scale: status === 'loading' ? 1 : 0.97 }}
                   className="w-full btn-primary justify-center py-3.5
-                             disabled:opacity-60 disabled:cursor-not-allowed"
+                            disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {status === 'loading'
-                    ? <><Loader2 size={18} className="animate-spin" /> Sending via Gmail SMTP...</>
+                    ? <><Loader2 size={18} className="animate-spin" /> Sending...</>
                     : <><Send size={18} /> Send Message</>}
                 </motion.button>
-
-                <p className="text-center text-xs text-slate-400 dark:text-slate-500 flex items-center justify-center gap-1">
-                  <Wifi size={12} />
-                  Sent securely via Gmail SMTP
-                </p>
               </form>
             </div>
           </motion.div>
