@@ -1,0 +1,49 @@
+
+Name: Prajwal Lalpotu
+
+Contact: prajwal.lalpotu@gmail.com
+
+Education:
+- 2019 — 10th Secondary Education, Sanjay Ghodawat Olympiad School — 75%
+- 2021 — 12th Higher Secondary Education, Sanjay Ghodawat Olympiad School — 91%
+- 2021–2025 — B.E. in Computer Engineering, I²IT, Pune — Final CGPA 8.30
+
+Experience:
+- Jun 2025 – Present: Software Developer (SDE) at Persistent Systems.
+	- Contributed to Agentic AI development using Microsoft Autogen and Semantic Kernel for an intelligent Teams Bot.
+	- Set up project architecture for the internal LEX learning platform.
+	- Integrated Azure DevOps for CI/CD and built scalable frontend features with React and Material UI.
+	- Started as an intern on Jun 3, 2025 and converted to full-time on Aug 23, 2025.
+
+Skills:
+- React.js, JavaScript, TypeScript
+- Node.js, APIs, Backend Development
+- MongoDB, Python
+- HTML & CSS, Tailwind, Material-UI
+- Figma, basic AI/ML
+
+Selected Projects:
+- 2024 — TestPrime — Test Management Platform: comprehensive test management, real-time proctoring, automated scoring, leaderboards. (React, Node.js, MongoDB, Tailwind) — https://testprime.vercel.app/
+- 2024 — UrbanFix — Pothole Detection System: detect and report potholes using AI (YOLOv8 + Roboflow), automated email reporting and complaint tracking. (React, Flask, MongoDB, YOLOv8)
+- 2024 — ImpactConnect — Volunteer Platform: social platform connecting organisations and volunteers, event management. (React, Node.js, MongoDB) — https://impact-connect-client.vercel.app/
+- 2023 — AcrossWorld — Geospatial Social App: interactive maps with Leaflet.js and advanced filters. (React, Leaflet.js)
+- 2022 — Lalpotu Collection — E-Commerce: responsive e-commerce site. (HTML, CSS, JavaScript) — https://prajwallalpotu.github.io/Ecommerce_Website/index.html
+
+Hackathons & Awards:
+- 2025 — AlgoArena — 1st Place
+- 2024–2025 — START-UP SURGE & Entrepreneurship Challenge — Winner both years (ImpactConnect)
+- 2023 — Smart India Hackathon — Finalist
+
+Courses & Training:
+- Java Programming (IIT Bombay, 2025)
+- Basics of React.js (Coursera, 2023)
+- JavaScript Fundamentals (LearnX, 2023)
+
+Social Links:
+- LinkedIn: https://linkedin.com/in/prajwal-lalpotu
+- GitHub: https://github.com/Prajwallalpotu
+- Instagram: https://www.instagram.com/prajwal_lalpotu_5933_
+
+Notes:
+- Use the information above as the ONLY knowledge source for the portfolio chatbot. If a user question cannot be answered from this content, reply exactly: "I don't have that information yet, but feel free to ask something else!"
+
